@@ -6,7 +6,7 @@ University communication and student request management system using design patt
 -Kali Moldir
 -Sherniyazova Nursezim
 
-# Tachnologies
+# Technologies
 -Python
 -Flask
 -SQLite
@@ -24,9 +24,9 @@ University communication and student request management system using design patt
 2. Open the project folder in Visual Studio Code.
 3. Open the terminal and run:
 ```bash
--python -m pip install -r requirements.txt
--python seed.py
--python app.py
+python -m pip install -r requirements.txt
+python seed.py
+python app.py
 ```
 
 4. Open http://127.0.0.1:5000 in your browser.
