@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<header class="feed-header">
+    <h1>{{ t.request_details }} #{{ item.id }}</h1>
+</header>
+
+<div class="post-card">
+
+    <h2>{{ item.title }}</h2>
+
+    <p class="post-content">{{ item.description }}</p>
+
+    <span class="request-status {{ item.status }}">
+        {{ t[item.status] }}
+    </span>
+
+</div>
+
+<div class="post-card">
+
+    <h3>{{ t.request_history }}</h3>
+
+    {% for event in history %}
+
+    <div class="history-item">
+
+        <small>{{ event.created_at }}</small>
+
+        <h4>{{ t[event.new_status] }}</h4>
+
+        <strong>{{ event.full_name }}</strong>
+
+        {% if event.message %}
+            <p>{{ event.message }}</p>
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<a href="{{ url_for('student_requests') }}">
+    ← {{ t.requests }}
+</a>
+
+{% endblock %}

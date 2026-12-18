@@ -1,0 +1,234 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="feed-layout">
+    <section class="feed-column">
+
+<header class="feed-header">
+    
+<h1>
+    {% if post_type == "news" %}
+        {{ t.news }}
+    {% elif post_type == "discussion" %}
+        {{ t.discussions }}
+    {% else %}
+        {{ t.feed }}
+    {% endif %}
+</h1>
+
+    <p>{{ t.subtitle }}</p>
+</header>
+
+<details class="post-card create-post-card">
+
+    <summary class="create-post-summary">
+
+        <div class="avatar">
+            {{ session["full_name"][0] }}
+        </div>
+
+        <span>{{ t.post_content }}</span>
+
+        <i class="bi bi-plus-lg"></i>
+
+    </summary>
+
+    <form action="{{ url_for('create_post') }}" method="POST">
+
+        <input type="text" name="title"
+               placeholder="{{ t.post_title }}"
+               maxlength="200" required>
+
+        <textarea name="content"
+                  placeholder="{{ t.post_content }}"
+                  maxlength="5000" required></textarea>
+
+        <label>{{ t.post_type }}</label>
+
+        <select name="post_type">
+            <option value="discussion">
+                {{ t.discussion }}
+            </option>
+
+            {% if session["role"] in ["teacher", "admin"] %}
+                <option value="news">
+                    {{ t.official_news }}
+                </option>
+            {% endif %}
+        </select>
+
+        <button type="submit">{{ t.publish }}</button>
+
+    </form>
+</details>
+
+{% for post in posts %}
+
+<div class="post-card">
+
+    <div class="post-author">
+        <div class="avatar">
+            {{ post.full_name[0] }}
+        </div>
+
+        <div>
+            <strong>{{ post.full_name }}</strong>
+
+{% if post.role in ["teacher", "admin"] %}
+    <i class="bi bi-patch-check-fill verified-icon"
+       title="{{ t[post.role] }}"></i>
+{% endif %}
+            <br>
+            <small>{{ t[post.role] }} · {{ post.created_at }}</small>
+        </div>
+    </div>
+
+    <span class="post-type {{ post.post_type }}">
+        {% if post.post_type == "news" %}
+            {{ t.official_news }}
+        {% else %}
+            {{ t.discussion }}
+        {% endif %}
+    </span>
+
+    <h2>{{ post.title }}</h2>
+    <p class="post-content">{{ post.content }}</p>
+
+<div class="comments-section">
+
+    <h4>
+        {{ t.comments }} ({{ comments[post.id] | length }})
+    </h4>
+
+    {% for comment in comments[post.id] %}
+
+    <div class="comment">
+        <div class="comment-avatar">
+            {{ comment.full_name[0] }}
+        </div>
+
+        <div class="comment-body">
+            <strong>{{ comment.full_name }}</strong>
+
+{% if comment.role in ["teacher", "admin"] %}
+    <i class="bi bi-patch-check-fill verified-icon"
+       title="{{ t[comment.role] }}"></i>
+{% endif %}
+            <small>{{ t[comment.role] }}</small>
+            <p>{{ comment.content }}</p>
+        </div>
+    </div>
+
+    {% else %}
+        <p class="empty-comments">{{ t.no_comments }}</p>
+    {% endfor %}
+
+    <form class="comment-form"
+          action="{{ url_for('add_comment', post_id=post.id) }}"
+          method="POST">
+
+        <input type="text" name="content"
+               placeholder="{{ t.write_comment }}"
+               maxlength="2000" required>
+
+        <button type="submit">{{ t.send }}</button>
+
+    </form>
+
+</div>
+
+
+</div>
+
+{% else %}
+
+<div class="post-card">
+    <p>{{ t.no_posts }}</p>
+</div>
+
+{% endfor %}
+
+
+    </section>
+
+    <aside class="right-panel">
+
+        <div class="welcome-banner">
+
+            <i class="bi bi-mortarboard"></i>
+
+            <h2>
+                {% if lang == "ru" %}
+                    Добро пожаловать в UniConnect!
+                {% elif lang == "kk" %}
+                    UniConnect-ке қош келдіңіз!
+                {% else %}
+                    Welcome to UniConnect!
+                {% endif %}
+            </h2>
+
+            <p>
+                {% if lang == "ru" %}
+                    Общайтесь, узнавайте новости
+                    и решайте вопросы вместе с университетом.
+                {% elif lang == "kk" %}
+                    Жаңалықтармен танысыңыз, пікір алмасыңыз
+                    және мәселелерді бірге шешіңіз.
+                {% else %}
+                    Connect, discover university news
+                    and solve problems together.
+                {% endif %}
+            </p>
+
+        </div>
+
+        <div class="announcements-card">
+
+            <h3>
+                <i class="bi bi-megaphone"></i>
+                {% if lang == "ru" %}
+                    Важные объявления
+                {% elif lang == "kk" %}
+                    Маңызды хабарландырулар
+                {% else %}
+                    Important announcements
+                {% endif %}
+            </h3>
+
+            {% for post in posts
+                if post.post_type == "news" %}
+
+                {% if loop.index <= 3 %}
+                <div class="announcement-item">
+
+                    <i class="bi bi-newspaper"></i>
+
+                    <div>
+                        <strong>{{ post.title }}</strong>
+                        <small>{{ post.created_at }}</small>
+                    </div>
+
+                </div>
+                {% endif %}
+
+            {% else %}
+                <p>{{ t.no_posts }}</p>
+            {% endfor %}
+
+            <a class="all-news-link"
+               href="{{ url_for('home', type='news') }}">
+                {{ t.news }}
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </aside>
+
+</div>
+
+{% endblock %}
+
+
+

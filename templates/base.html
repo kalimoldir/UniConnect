@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniConnect</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+
+            <div>
+                <h1>UniConnect</h1>
+                <p>{{ t.community }}</p>
+            </div>
+        </div>
+
+        <nav>
+
+            <a href="{{ url_for('home') }}"
+               class="{{ 'active' if request.endpoint == 'home' and not request.args.get('type') else '' }}">
+                <i class="bi bi-house-door"></i>
+                <span>{{ t.home }}</span>
+            </a>
+
+            <a href="{{ url_for('home', type='news') }}"
+               class="{{ 'active' if request.args.get('type') == 'news' else '' }}">
+                <i class="bi bi-newspaper"></i>
+                <span>{{ t.news }}</span>
+            </a>
+
+            <a href="{{ url_for('home', type='discussion') }}"
+               class="{{ 'active' if request.args.get('type') == 'discussion' else '' }}">
+                <i class="bi bi-chat-dots"></i>
+                <span>{{ t.discussions }}</span>
+            </a>
+
+            <a href="{{ url_for('student_requests') }}"
+               class="{{ 'active' if request.endpoint == 'student_requests' else '' }}">
+                <i class="bi bi-clipboard-check"></i>
+                <span>{{ t.requests }}</span>
+            </a>
+
+            {% if session["role"] == "student" %}
+
+            <a href="{{ url_for('my_requests') }}"
+               class="{{ 'active' if request.endpoint == 'my_requests' else '' }}">
+                <i class="bi bi-folder2-open"></i>
+                <span>{{ t.my_requests }}</span>
+            </a>
+
+            {% endif %}
+
+            <a href="{{ url_for('notifications') }}"
+               class="{{ 'active' if request.endpoint == 'notifications' else '' }}">
+                <i class="bi bi-bell"></i>
+                <span>{{ t.notifications }}</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-profile">
+
+            <div class="profile-info">
+
+                <div class="profile-avatar">
+                    {{ session["full_name"][0] }}
+                </div>
+
+                <div>
+                    <strong>{{ session["full_name"] }}</strong>
+                    <p>{{ t[session["role"]] }}</p>
+                </div>
+
+            </div>
+
+            <form action="{{ url_for('logout') }}" method="POST">
+                <button type="submit" class="logout-button">
+                    <i class="bi bi-box-arrow-right"></i>
+                    {{ t.logout }}
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                <i class="bi bi-buildings"></i>
+                <span>University Community</span>
+            </div>
+
+            <div class="topbar-actions">
+
+                <div class="language-switcher">
+
+                    <a href="{{ url_for('change_language', lang='en') }}"
+                       class="{{ 'active' if lang == 'en' else '' }}">EN</a>
+
+                    <a href="{{ url_for('change_language', lang='ru') }}"
+                       class="{{ 'active' if lang == 'ru' else '' }}">RU</a>
+
+                    <a href="{{ url_for('change_language', lang='kk') }}"
+                       class="{{ 'active' if lang == 'kk' else '' }}">KZ</a>
+
+                </div>
+
+                <a class="topbar-bell"
+                   href="{{ url_for('notifications') }}"
+                   aria-label="{{ t.notifications }}">
+                    <i class="bi bi-bell"></i>
+                </a>
+
+                <div class="topbar-avatar">
+                    {{ session["full_name"][0] }}
+                </div>
+
+            </div>
+
+        </header>
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<header class="feed-header">
+    <h1>
+    {{ t.my_requests if my_only else t.requests }}
+</h1>
+</header>
+
+{% if session["role"] == "student" %}
+
+<div class="post-card">
+
+    <h3>{{ t.create_request }}</h3>
+
+    <form action="{{ url_for('create_request') }}"
+          method="POST">
+
+        <input type="text" name="title"
+               placeholder="{{ t.post_title }}"
+               maxlength="200" required>
+
+        <textarea name="description"
+                  placeholder="{{ t.description }}"
+                  maxlength="5000" required></textarea>
+
+        <label>{{ t.category }}</label>
+
+        <select name="category" required>
+            <option value="schedule">{{ t.schedule }}</option>
+            <option value="education">{{ t.education }}</option>
+            <option value="technical">{{ t.technical }}</option>
+            <option value="payment">{{ t.payment }}</option>
+            <option value="other">{{ t.other }}</option>
+        </select>
+
+        <label class="privacy-option">
+            <input type="checkbox" name="public">
+            {{ t.public_request }}
+        </label>
+
+        <button type="submit">{{ t.send }}</button>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+{% for item in items %}
+
+<div class="post-card">
+
+    <small>
+        #{{ item.id }} · {{ t[item.category] }}
+        · {{ item.created_at }}
+    </small>
+
+    
+<h2>
+    <a class="request-link"
+       href="{{ url_for('request_details',
+                        request_id=item.id) }}">
+        {{ item.title }}
+    </a>
+</h2>
+
+
+    <p class="post-content">{{ item.description }}</p>
+
+    <p>
+        <strong>{{ t.department }}:</strong>
+        {{ item.department_name }}
+    </p>
+
+    
+<span class="request-status {{ item.status }}">
+    {{ t.get(item.status, item.status) }}
+</span>
+
+{% if session["role"] == "admin"
+      and item.status in ["submitted", "in_progress"] %}
+
+<form class="status-form"
+      action="{{ url_for('update_request_status',
+                         request_id=item.id) }}"
+      method="POST">
+
+    <label>{{ t.change_status }}</label>
+
+    <select name="status" required>
+
+        {% if item.status == "submitted" %}
+            <option value="in_progress">
+                {{ t.in_progress }}
+            </option>
+        {% endif %}
+
+        {% if item.status == "in_progress" %}
+            <option value="resolved">
+                {{ t.resolved }}
+            </option>
+        {% endif %}
+
+        <option value="rejected">
+            {{ t.rejected }}
+        </option>
+
+    </select>
+
+    <textarea name="message"
+              placeholder="{{ t.admin_response }}"
+              maxlength="2000" required></textarea>
+
+    <button type="submit">
+        {{ t.update_status }}
+    </button>
+
+</form>
+
+{% endif %}
+
+
+</div>
+
+{% else %}
+
+<div class="post-card">
+    <p>{{ t.no_requests }}</p>
+</div>
+
+{% endfor %}
+
+{% endblock %}
+

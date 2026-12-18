@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<header class="feed-header">
+    <h1>{{ t.notifications }}</h1>
+    <p>{{ t.notification_subtitle }}</p>
+</header>
+
+{% if notifications %}
+    <form action="{{ url_for('read_notifications') }}"
+          method="POST">
+        <button class="read-button" type="submit">
+            {{ t.mark_all_read }}
+        </button>
+    </form>
+{% endif %}
+
+{% for item in notifications %}
+
+<div class="notification-card
+     {{ 'unread' if not item.is_read else '' }}">
+
+    <div class="notification-icon">🔔</div>
+
+    <div class="notification-body">
+        <strong>{{ t.notification_event }}</strong>
+        <p>{{ item.message }}</p>
+        <small>{{ item.created_at }}</small>
+    </div>
+
+    {% if not item.is_read %}
+        <span class="unread-dot"></span>
+    {% endif %}
+
+</div>
+
+{% else %}
+
+<div class="post-card">
+    <p>{{ t.no_notifications }}</p>
+</div>
+
+{% endfor %}
+
+{% endblock %}
