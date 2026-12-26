@@ -41,3 +41,6 @@ python app.py
 -Report — project analysis
 -Presentation — project defense
 -Diagrams — UML class diagrams
+
+# Project Defense Video
+https://youtu.be/Ik-9pZEGCs4
